@@ -1,27 +1,44 @@
+# ===== NEW CODE: Data Profiling Function =====
+def profile_df(df, name):
+    print(f"\n📊 Profiling: {name}")
+    print("Null %:\n", df.isnull().mean())
+    print("Distinct:\n", df.nunique())
+
+
 def enrich(tx, cust, config):
-    print("[Stage 3] Start")
 
-    df = tx.merge(cust, on="customer_id", how="left")
+    # ===== NEW CODE: Profiling BEFORE =====
+    profile_df(tx, "Before Enrich")
 
-    df["is_pep_transaction"] = df["pep_flag"]
+    # ===== NEW CODE: PEP PROPAGATION =====
+    tx = tx.merge(
+        cust[["customer_id", "pep_flag"]],
+        on="customer_id",
+        how="left"
+    )
 
-    agg = df.groupby("customer_id").agg(
+    # ===== NEW CODE: VELOCITY CALCULATION =====
+    velocity_df = tx.groupby("customer_id").agg(
         txn_count=("transaction_id", "count"),
         total_amount=("amount_gbp", "sum")
     ).reset_index()
 
-    def risk(row):
-        if row["txn_count"] > config["velocity"]["txn_threshold"] or \
-           row["total_amount"] > config["velocity"]["amount_threshold"]:
-            return "HIGH"
-        elif row["txn_count"] > 5:
-            return "MEDIUM"
-        return "LOW"
+    txn_threshold = config["velocity"]["txn_threshold"]
+    amount_threshold = config["velocity"]["amount_threshold"]
 
-    agg["velocity_risk_band"] = agg.apply(risk, axis=1)
+    velocity_df["risk_band"] = velocity_df.apply(
+        lambda r: "HIGH" if r["txn_count"] > txn_threshold or r["total_amount"] > amount_threshold else "LOW",
+        axis=1
+    )
 
-    df = df.merge(agg, on="customer_id")
+    # ===== NEW CODE: JOIN RISK BACK =====
+    tx = tx.merge(
+        velocity_df[["customer_id", "risk_band"]],
+        on="customer_id",
+        how="left"
+    )
 
-    print("[Stage 3] Completed")
+    # ===== NEW CODE: Profiling AFTER =====
+    profile_df(tx, "After Enrich")
 
-    return df
+    return tx

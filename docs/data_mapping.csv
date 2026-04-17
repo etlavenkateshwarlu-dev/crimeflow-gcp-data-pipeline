@@ -1,0 +1,6 @@
+source_field,target_field,description
+transaction_id,transaction_id,Unique transaction ID
+customer_id,customer_id,Customer reference
+amount,amount_gbp,Normalized GBP amount
+pep_flag,pep_flag,Politically exposed person flag
+risk_band,risk_band,Customer risk classification

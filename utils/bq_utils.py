@@ -1,13 +1,21 @@
 from google.cloud import bigquery
 
-def load_dataframe(df, table_id, job_config=None):
+def load_dataframe(df, table_id):
     client = bigquery.Client()
 
-    job = client.load_table_from_dataframe(
-        df,
-        table_id,
-        job_config=job_config
+    job_config = bigquery.LoadJobConfig(
+        write_disposition="WRITE_TRUNCATE"
     )
-    job.result()
 
-    print(f"Loaded {len(df)} rows to {table_id}")
+    # Partitioning
+    if "mart_high_risk_activity" in table_id:
+        job_config.time_partitioning = bigquery.TimePartitioning(
+            field="transaction_date"
+        )
+
+    # Clustering
+    if "fact_transactions" in table_id:
+        job_config.clustering_fields = ["customer_id", "risk_band"]
+
+    job = client.load_table_from_dataframe(df, table_id, job_config=job_config)
+    job.result()

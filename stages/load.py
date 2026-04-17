@@ -25,14 +25,14 @@ def load_to_bigquery(df, cust, config):
 
     load_dataframe(
         df,
-        f"{project}.{dataset}.fact_transactions",
-        job_config
+        f"{project}.{dataset}.fact_transactions"
+        
     )
 
-    # mart
+    # mart_high_risk_activity
     high = df[
-        (df["is_pep_transaction"] == True) |
-        (df["velocity_risk_band"] == "High")
+        (df["pep_flag"] == True) |
+        (df["risk_band"] == "HIGH")
     ]
 
     load_dataframe(
