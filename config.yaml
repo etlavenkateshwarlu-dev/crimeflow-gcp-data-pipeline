@@ -1,0 +1,19 @@
+gcp:
+  project_id: "vctbatch-9916"
+
+storage:
+  transaction_file: "gs://vctbatch-9916/raw/transactions_raw.xlsx"
+  customer_file: "gs://vctbatch-9916/raw/customers_kyc.json"
+  branch_file: "gs://vctbatch-9916/raw/branch_lookup.xlsx"
+  quarantine_path: "gs://vctbatch-9916/quarantine/"
+  cleansed_path: "gs://vctbatch-9916/cleansed/" 
+
+bigquery:
+  dataset: "ecp_hackathon"
+
+quality_gate:
+  max_failure_rate: 0.1
+
+velocity:
+  txn_threshold: 10
+  amount_threshold: 50000

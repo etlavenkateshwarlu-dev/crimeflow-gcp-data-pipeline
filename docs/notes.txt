@@ -1,0 +1,7 @@
+KEY DATA OBSERVATIONS (FROM YOUR FILE)
+✔ risk_rating inconsistent → high, High, HIGH
+✔ pep_flag null values
+✔ duplicate customer_id (CUST-019, CUST-008)
+✔ mixed date formats (DD/MM/YYYY, YYYY-MM-DD)
+✔ invalid country_code (XX)
+✔ kyc_status inconsistent (VERIFIED, EXPIRED, UNDER_REVIEW)
